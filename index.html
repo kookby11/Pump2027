@@ -71,7 +71,7 @@ table{font-size:.75rem}td,th{padding:.4rem .2rem}
 .glass{background:#191c36;border-color:#7c6cff55;border-radius:14px}
 button{color:#fff}.hero{color:#fff;border-radius:14px;box-shadow:0 10px 30px #7b4dff44}
 nav button[aria-current=page]{background:linear-gradient(90deg,#7b4dff88,transparent);box-shadow:inset 3px 0 #3ee6e0}
-main{max-width:70rem}#v-sell,#v-year,#v-table,#v-mc{max-width:46rem;margin:auto}
+main{max-width:70rem}#v-sell,#v-oil,#v-year,#v-table,#v-mc{max-width:46rem;margin:auto}
 .temp svg{display:block;width:11rem;max-width:100%;margin:.5rem auto}.temp circle{fill:none;stroke-width:11;stroke-linecap:round}.temp text{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}#tps{text-align:center}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-bottom:.8rem}
 .kpi .glass{margin:0;font-size:.8rem;color:#a9b1d6}.kpi b{display:block;font-size:1.8rem;color:#fff;font-variant-numeric:tabular-nums}
@@ -90,7 +90,8 @@ main{max-width:70rem}#v-sell,#v-year,#v-table,#v-mc{max-width:46rem;margin:auto}
 <nav id="side" aria-label="เมนู">
 <button id="tog" title="พับ/ขยายเมนู" aria-label="พับหรือขยายเมนู">☰</button>
 <button data-v="home" title="หน้าแรก">🏠 <span>หน้าแรก</span></button>
-<button data-v="sell" title="ลงยอดขาย">⛽ <span>ลงยอดขาย</span></button>
+<button data-v="sell" title="ลงยอดขาย">📝 <span>ลงยอดขาย</span></button>
+<button data-v="oil" title="น้ำมันในถัง">⛽ <span>น้ำมันในถัง</span></button>
 <button data-v="year" title="สรุปยอดรายปี">📊 <span>สรุปยอดรายปี</span></button>
 <button data-v="table" title="ตารางรายเดือน">📅 <span>ตารางรายเดือน</span></button>
 <button data-v="mc" title="ยอดจากตู้">📡 <span>ยอดจากตู้</span></button>
@@ -105,15 +106,6 @@ main{max-width:70rem}#v-sell,#v-year,#v-table,#v-mc{max-width:46rem;margin:auto}
 <div class="glass">รับเงินวันนี้<b id="k2">–</b>บาท</div>
 <div class="glass">รับเงินเดือนนี้<b id="k3">–</b>บาท</div>
 </div>
-<details class="glass"><summary>จัดการน้ำมันในถัง</summary>
-<form id="sf" class="grid" style="margin-top:.7rem">
-<label>รายการ<select id="sa"><option value="add">เติมน้ำมันเข้า</option><option value="set">ตั้งยอดคงเหลือใหม่</option></select></label>
-<label>จำนวน (ลิตร)<input type="number" id="sq" min="0" step="0.01" inputmode="decimal" required></label>
-<label>ราคาหน้าตู้/ลิตร<input type="number" id="sp" min="0.01" step="0.01" inputmode="decimal" required></label>
-<label>เตือนเมื่อเหลือต่ำกว่า (ลิตร)<input type="number" id="sw" min="0" step="1" value="30" required></label>
-<label class="wide">หักน้ำมันจาก<select id="sm"><option value="d1">ยอดเงินจาก D1 Mini</option><option value="sales">ยอดที่ลงบันทึกเอง</option></select></label>
-<button class="wide" id="sb">บันทึกน้ำมัน</button>
-</form></details>
 <div class="cols">
 <section class="glass">ยอดจากตู้รายวัน เดือนนี้<div id="area"></div></section>
 <div><section class="glass temp liq">น้ำมันคงเหลือ <span id="fp"></span>
@@ -151,6 +143,22 @@ main{max-width:70rem}#v-sell,#v-year,#v-table,#v-mc{max-width:46rem;margin:auto}
 <p id="mtot"></p>
 <section class="glass scroll"><table><thead><tr><th>วันที่<th>เหรียญ<th>ธนบัตร<th>รวม</tr></thead><tbody id="mb"></tbody></table></section>
 <p><button type="button" id="mr">รีเฟรช</button></p>
+</div>
+<div id="v-oil" hidden>
+<h1>น้ำมันในถัง</h1>
+<section class="hero">คงเหลือ (ลิตร)<b id="ol">–</b></section>
+<form id="rf" class="glass grid">
+<label class="wide">เติมน้ำมันเข้า (ลิตร)<input type="number" id="rq" min="0.01" step="0.01" inputmode="decimal" required></label>
+<button class="wide" id="rb">เติมเข้าถัง</button>
+</form>
+<form id="sf" class="glass grid">
+<b class="wide">ตั้งค่าถัง (ใช้ครั้งแรก หรือเมื่อวัดถังจริง)</b>
+<label>ยอดคงเหลือจริง (ลิตร)<input type="number" id="sq" min="0" step="0.01" inputmode="decimal" required></label>
+<label>ราคาหน้าตู้/ลิตร<input type="number" id="sp" min="0.01" step="0.01" inputmode="decimal" required></label>
+<label>เตือนเมื่อต่ำกว่า (ลิตร)<input type="number" id="sw" min="0" step="1" value="30" required></label>
+<label>หักน้ำมันจาก<select id="sm"><option value="d1">ยอดจาก D1</option><option value="sales">ยอดที่ลงเอง</option></select></label>
+<button class="wide" id="sb">บันทึกการตั้งค่า</button>
+</form>
 </div>
 <div id="v-year" hidden>
 <h1>สรุปยอดรายปี</h1>
@@ -211,11 +219,12 @@ function preview(){const c=calc({cash:+$('cash').value,price:+$('price').value,c
 const sum=list=>list.reduce((t,r)=>{const c=calc(r);t.cash+=r.cash;t.L+=c.L;t.C+=c.C;t.P+=c.P;return t},{cash:0,L:0,C:0,P:0});
 function tr(cells,tag){const e=document.createElement('tr');cells.forEach(v=>{const c=document.createElement(tag);c.textContent=v;e.append(c)});return e}
 function view(v){
-  ['home','sell','year','table','mc'].forEach(k=>$('v-'+k).hidden=k!==v);
+  ['home','oil','sell','year','table','mc'].forEach(k=>$('v-'+k).hidden=k!==v);
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
   $('side').classList.remove('open');
   if(v==='mc')machineLoad();
   if(v==='home')homeLoad();
+  if(v==='oil')stockLoad();
 }
 function render(){
   const now=String(new Date().getFullYear()),years=[...new Set([now,...rows.map(r=>r.date.slice(0,4))])].sort();
@@ -270,8 +279,11 @@ function homeLoad(){
   }).withFailureHandler(()=>$('msg').textContent='โหลดยอดจากตู้ไม่สำเร็จ').machine(token,month);
   google.script.run.withSuccessHandler(showStock).withFailureHandler(()=>$('sn').textContent='โหลดยอดน้ำมันไม่สำเร็จ').stock(token);
 }
+let tank=null;
+function stockLoad(){if(token)google.script.run.withSuccessHandler(showStock).withFailureHandler(()=>$('msg').textContent='โหลดยอดน้ำมันไม่สำเร็จ').stock(token)}
 function showStock(k){
-  if(!k)return;
+  tank=k;if(!k){$('ol').textContent='ยังไม่ได้ตั้งยอด';return}
+  $('ol').textContent=fmt(k.liters);
   $('sl').textContent=k.liters.toFixed(1)+' ลิตร';
   const pct=Math.min(100,Math.max(0,k.liters/200*100));
   $('lv').style.transform=`translateY(${pct?116-pct*1.12:130}px)`;
@@ -282,10 +294,16 @@ function showStock(k){
   $('sn').textContent=k.liters<0?'ติดลบ กรุณาตั้งยอดใหม่':k.liters<=k.low?'⚠️ ใกล้หมด ควรเติม':`คิดที่ ${fmt(k.price)} บาท/ลิตร`;
   if(!$('sf').contains(document.activeElement)){$('sp').value=k.price;$('sw').value=k.low;$('sm').value=k.mode}
 }
-$('sf').onsubmit=e=>{e.preventDefault();$('sb').disabled=true;
-  google.script.run.withSuccessHandler(k=>{$('sb').disabled=false;$('sq').value='';document.activeElement.blur();showStock(k);$('msg').textContent='บันทึกน้ำมันแล้ว'})
-  .withFailureHandler(x=>{$('sb').disabled=false;$('msg').textContent=x.message})
-  .setStock(token,{action:$('sa').value,liters:$('sq').value,price:$('sp').value,low:$('sw').value,mode:$('sm').value})};
+function sendStock(btn,data,input,text){
+  btn.disabled=true;
+  google.script.run.withSuccessHandler(k=>{btn.disabled=false;input.value='';document.activeElement.blur();showStock(k);$('msg').textContent=text})
+  .withFailureHandler(x=>{btn.disabled=false;$('msg').textContent=x.message}).setStock(token,data);
+}
+$('sf').onsubmit=e=>{e.preventDefault();
+  sendStock($('sb'),{action:'set',liters:$('sq').value,price:$('sp').value,low:$('sw').value,mode:$('sm').value},$('sq'),'บันทึกการตั้งค่าแล้ว')};
+$('rf').onsubmit=e=>{e.preventDefault();
+  if(!tank){$('msg').textContent='กรุณาตั้งค่าถังด้านล่างก่อน';return}
+  sendStock($('rb'),{action:'add',liters:$('rq').value,price:tank.price,low:tank.low,mode:tank.mode},$('rq'),'เติมน้ำมันแล้ว')};
 function area(month,days){
   const [y,m]=month.split('-').map(Number),len=new Date(y,m,0).getDate();
   const v=Array.from({length:len},(_,i)=>{const x=days.find(d=>+d.date.slice(8)===i+1);return x?x.coin+x.bill:0});
