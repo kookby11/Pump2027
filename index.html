@@ -168,7 +168,7 @@ main{max-width:70rem}#v-sell,#v-year,#v-table,#v-mc{max-width:46rem;margin:auto}
 <p id="msg" role="status" style="position:fixed;bottom:.5rem;left:0;right:0;pointer-events:none">กำลังโหลด…</p>
 <script>
 // ===== วางลิงก์ /exec ของคุณตรงนี้ =====
-const API='https://script.google.com/macros/s/XXXX/exec';
+const API='https://script.google.com/macros/s/AKfycbxyDn0vcukK-N3Q5hhRdqJkk-v8DbYw1-StpdKT8pJ2GifdGTJdsLxgbXcE2hpMuwDqiA/exec';
 const runner=(ok,fail)=>new Proxy({},{get:(_,k)=>
   k==='withSuccessHandler'?f=>runner(f,fail):
   k==='withFailureHandler'?f=>runner(ok,f):
