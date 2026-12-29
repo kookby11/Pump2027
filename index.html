@@ -145,6 +145,7 @@ main{max-width:70rem}#v-sell,#v-oil,#v-year,#v-table,#v-mc{max-width:46rem;margi
 <section class="hero">ยอดในตู้ที่ยังไม่ได้บันทึก (บาท)<b id="mt">0</b><span id="ms"></span></section>
 <input type="month" id="mm" aria-label="เดือน">
 <p id="mtot"></p>
+<section class="glass scroll" style="max-height:22rem;overflow:auto">เวลาที่มีคนมาเติม (ล่าสุดอยู่บน)<table><thead><tr><th>วันที่<th>เวลา<th>เหรียญ<th>ธนบัตร<th>รวม</tr></thead><tbody id="lg"></tbody></table></section>
 <section class="glass scroll"><table><thead><tr><th>วันที่<th>เหรียญ<th>ธนบัตร<th>รวม</tr></thead><tbody id="mb"></tbody></table></section>
 <p><button type="button" id="mr">รีเฟรช</button></p>
 </div>
@@ -339,6 +340,7 @@ function machineLoad(){
     $('mt').textContent=n(p.coin+p.bill);
     $('ms').textContent=`เหรียญ ${n(p.coin)}, ธนบัตร ${n(p.bill)} บาท`+(d.resetAt?` (นับตั้งแต่ ${new Date(d.resetAt).toLocaleString('th-TH')})`:'');
     $('mtot').textContent=`รวมเดือนที่เลือก ${n(d.days.reduce((a,x)=>a+x.coin+x.bill,0))} บาท`;
+    $('lg').replaceChildren(...(d.log||[]).map(x=>tr([x.date.split('-').reverse().slice(0,2).join('/'),x.time+' น.',n(x.coin),n(x.bill),n(x.coin+x.bill)],'td')));
     $('mb').replaceChildren(...d.days.map(x=>tr([x.date.split('-').reverse().join('/'),n(x.coin),n(x.bill),n(x.coin+x.bill)],'td')));
   },token,month);
 }
