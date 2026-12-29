@@ -83,6 +83,8 @@ main{max-width:70rem}#v-sell,#v-oil,#v-year,#v-table,#v-mc{max-width:46rem;margi
 #lv{transition:transform 1.2s ease}.w1{animation:wave 3s linear infinite}.w2{animation:wave 5s linear infinite reverse}
 @keyframes wave{from{transform:translate(0,0)}to{transform:translate(-60px,0)}}
 @media(prefers-reduced-motion:reduce){.w1,.w2{animation:none}}
+#rl{position:fixed;top:calc(.35rem + env(safe-area-inset-top,0px));right:.6rem;width:2.4rem;height:2.4rem;padding:0;border-radius:50%;background:#ffffff18;border:1px solid #7c6cff66;font-size:1.3rem;line-height:1;z-index:6}
+#st{right:3.6rem;top:calc(1.2rem + env(safe-area-inset-top,0px))}
 </style></head><body><div id="loginBox" hidden>
 <h1>ใส่ PIN</h1><div id="dots" aria-live="polite"></div><div id="pad"></div>
 </div>
@@ -97,7 +99,7 @@ main{max-width:70rem}#v-sell,#v-oil,#v-year,#v-table,#v-mc{max-width:46rem;margi
 <button data-v="mc" title="ยอดจากตู้">📡 <span>ยอดจากตู้</span></button>
 <button id="out" title="ออกจากระบบ">⏻ <span>ออกจากระบบ</span></button>
 </nav>
-<div class="page"><main>
+<div class="page"><button type="button" id="rl" title="รีเฟรช" aria-label="รีเฟรชหน้าเว็บ">↻</button><main>
 <span id="st" role="img" aria-label="กำลังตรวจสอบ"></span>
 <div id="v-home">
 <h1>แดชบอร์ดปั๊ม</h1>
@@ -332,6 +334,7 @@ function shift(n){const [y,m]=$('month').value.split('-').map(Number),d=new Date
 $('dm').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,7);
 $('dm').onchange=()=>{if(!$('dm').value)$('dm').value=today.slice(0,7);daily()};
 document.addEventListener('gesturestart',e=>e.preventDefault());
+$('rl').onclick=()=>location.reload();
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('year').onchange=render;
 let x0=null;const vt=$('v-table');
 vt.ontouchstart=e=>{x0=e.target.closest('.scroll')?null:e.touches[0].clientX};
