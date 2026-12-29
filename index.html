@@ -79,6 +79,10 @@ main{max-width:70rem}#v-sell,#v-year,#v-table,#v-mc{max-width:46rem;margin:auto}
 #area svg{display:block;width:100%;height:auto;fill:#a9b1d6;font-size:11px}
 @media(max-width:800px){.kpi{grid-template-columns:1fr 1fr}.kpi .glass:first-child{grid-column:1/-1}.cols{display:block}.kpi b{font-size:1.4rem}}
 #st{position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));right:.7rem;width:12px;height:12px;border-radius:50%;background:#777;z-index:6}
+.liq{position:relative}#fp{position:absolute;top:.8rem;right:.8rem;font-size:.8rem;color:#ffb23f;background:#ffab2e22;border-radius:9px;padding:0 .5rem}
+#lv{transition:transform 1.2s ease}.w1{animation:wave 3s linear infinite}.w2{animation:wave 5s linear infinite reverse}
+@keyframes wave{from{transform:translate(0,0)}to{transform:translate(-60px,0)}}
+@media(prefers-reduced-motion:reduce){.w1,.w2{animation:none}}
 </style></head><body><div id="loginBox" hidden>
 <h1>ใส่ PIN</h1><div id="dots" aria-live="polite"></div><div id="pad"></div>
 </div>
@@ -112,10 +116,12 @@ main{max-width:70rem}#v-sell,#v-year,#v-table,#v-mc{max-width:46rem;margin:auto}
 </form></details>
 <div class="cols">
 <section class="glass">ยอดจากตู้รายวัน เดือนนี้<div id="area"></div></section>
-<div><section class="glass temp">น้ำมันคงเหลือ (0–200 ลิตร)
-<svg viewBox="0 0 120 120" role="img" aria-labelledby="sl"><circle cx="60" cy="60" r="48" stroke="#ffffff18"/>
-<circle id="fr" cx="60" cy="60" r="48" stroke="url(#tg)" pathLength="100" stroke-dasharray="0 100" style="opacity:0" transform="rotate(-90 60 60)"/>
-<text id="sl" x="60" y="62">–</text><text x="60" y="80" style="font-size:11px;font-weight:400">ลิตร</text></svg>
+<div><section class="glass temp liq">น้ำมันคงเหลือ <span id="fp"></span>
+<svg viewBox="0 0 120 120" role="img" aria-labelledby="sl"><clipPath id="tank"><circle cx="60" cy="60" r="56"/></clipPath>
+<circle cx="60" cy="60" r="56" style="fill:#ffffff12;stroke:none"/>
+<g clip-path="url(#tank)"><g id="lv" style="transform:translateY(130px)">
+<path class="w2" d="M0 0 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V130 H0Z" fill="#ffb23f66"/><path class="w1" d="M0 0 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V130 H0Z" fill="#ffab2e"/></g></g>
+<text id="sl" x="60" y="48" style="font-size:18px">–</text><text id="ft" x="60" y="66" style="font-size:11px;font-weight:400"></text></svg>
 <p id="sn" style="text-align:center">ยังไม่ได้ตั้งยอด</p></section>
 <section class="glass temp">อุณหภูมิ (0–60 °C)
 <svg viewBox="0 0 120 120" role="img" aria-labelledby="tp"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3ee6e0"/><stop offset="1" stop-color="#9b4dff"/></linearGradient></defs>
@@ -242,6 +248,7 @@ function checkStatus(){
   if(!token||$('app').hidden||document.hidden)return;
   google.script.run.withSuccessHandler(d=>{
     const has=typeof d.temp==='number';
+    $('ft').textContent=has?'🌡 '+d.temp.toFixed(1)+'°C':'';
     $('tp').textContent=has?d.temp.toFixed(1)+'°C':'–';
     const pct=has?Math.min(100,Math.max(0,d.temp/60*100)):0;
     $('ring').style.strokeDasharray=pct+' 100';$('ring').style.opacity=pct?1:0;
@@ -265,10 +272,13 @@ function homeLoad(){
 }
 function showStock(k){
   if(!k)return;
-  $('sl').textContent=k.liters.toFixed(1);
+  $('sl').textContent=k.liters.toFixed(1)+' ลิตร';
   const pct=Math.min(100,Math.max(0,k.liters/200*100));
-  $('fr').style.strokeDasharray=pct+' 100';$('fr').style.opacity=pct?1:0;
-  $('fr').setAttribute('stroke',k.liters<=k.low?'#ff4d6d':'url(#tg)');
+  $('lv').style.transform=`translateY(${pct?116-pct*1.12:130}px)`;
+  $('fp').textContent=Math.round(pct)+'%';
+  const low=k.liters<=k.low;
+  document.querySelector('.w1').setAttribute('fill',low?'#ff4d6d':'#ffab2e');
+  document.querySelector('.w2').setAttribute('fill',low?'#ff4d6d66':'#ffb23f66');
   $('sn').textContent=k.liters<0?'ติดลบ กรุณาตั้งยอดใหม่':k.liters<=k.low?'⚠️ ใกล้หมด ควรเติม':`คิดที่ ${fmt(k.price)} บาท/ลิตร`;
   if(!$('sf').contains(document.activeElement)){$('sp').value=k.price;$('sw').value=k.low;$('sm').value=k.mode}
 }
