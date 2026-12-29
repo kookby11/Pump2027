@@ -131,6 +131,8 @@ main{max-width:70rem}#v-sell,#v-oil,#v-year,#v-table,#v-mc{max-width:46rem;margi
 <h1>ลงยอดขาย</h1>
 <form id="f" class="glass grid">
 <label class="wide">วันที่<input type="date" id="date" required></label>
+<label class="wide">ยอดที่ D1 อ่านได้ ยังไม่บันทึก (บาท)<input id="d1v" readonly tabindex="-1" value="–" style="color:#3ee6e0;font-weight:700"></label>
+<div class="wide" id="d1n" style="font-size:.85rem;color:#a9b1d6"></div>
 <label class="wide">เงินที่ได้ (บาท)<input type="number" id="cash" min="0" step="0.01" inputmode="decimal" required></label>
 <label>ราคาหน้าตู้/ลิตร<input type="number" id="price" min="0.01" step="0.01" inputmode="decimal" required></label>
 <label>ต้นทุน/ลิตร<input type="number" id="cost" min="0" step="0.01" inputmode="decimal" required></label>
@@ -206,14 +208,25 @@ function run(name,done,...args){
 // เปิดหน้าแรกทันที แล้วค่อยโหลดข้อมูลตามมา
 function enter(t){show(true);$('save').disabled=true;homeLoad();checkStatus();run('list',load,t)}
 function show(on){$('app').hidden=!on;$('loginBox').hidden=on}
-function load(data){rows=data.sort((a,b)=>a.date<b.date?-1:1);show(true);$('save').disabled=false;prefill();render()}
+function load(data){rows=data.sort((a,b)=>a.date<b.date?-1:1);show(true);$('save').disabled=false;prefill();render();d1Load()}
 function prefill(){
   const d=$('date').value,same=rows.find(r=>r.date===d),last=same||rows.filter(r=>r.date<d).pop();
   $('cash').value='';
   if(last){$('price').value=last.price;$('cost').value=last.cost}
   preview();
 }
-function preview(){const c=calc({cash:+$('cash').value,price:+$('price').value,cost:+$('cost').value});
+var d1=null;
+function d1Note(){
+  if(!d1)return;
+  const typed=$('cash').value,day=d1.days.find(x=>x.date===$('date').value);
+  $('d1n').textContent=`D1 ของวันที่เลือก ${fmt(day?day.coin+day.bill:0)} บาท`+(typed===''?'':` • เงินที่กรอกต่างจากยอดด้านบน ${fmt(+typed-d1.pending.coin-d1.pending.bill)} บาท`);
+}
+function d1Load(){
+  const month=$('date').value.slice(0,7);if(!token||!month)return;
+  google.script.run.withSuccessHandler(d=>{d1=d;$('d1v').value=fmt(d.pending.coin+d.pending.bill);d1Note()})
+  .withFailureHandler(()=>{d1=null;$('d1v').value='–';$('d1n').textContent='โหลดยอดจาก D1 ไม่สำเร็จ'}).machine(token,month);
+}
+function preview(){d1Note();const c=calc({cash:+$('cash').value,price:+$('price').value,cost:+$('cost').value});
   $('pre').textContent=`${fmt(c.L)} ลิตร, ต้นทุน ${fmt(c.C)}, กำไร ${fmt(c.P)} บาท`;
   const same=rows.find(r=>r.date===$('date').value),typed=$('cash').value!=='';
   if(same&&!typed)$('pre').textContent=`วันนี้บันทึกแล้ว ${fmt(same.cash)} บาท`;
@@ -227,6 +240,7 @@ function view(v){
   if(v==='mc')machineLoad();
   if(v==='home')homeLoad();
   if(v==='oil')stockLoad();
+  if(v==='sell')d1Load();
 }
 function render(){
   const now=String(new Date().getFullYear()),years=[...new Set([now,...rows.map(r=>r.date.slice(0,4))])].sort();
@@ -365,6 +379,6 @@ $('f').onsubmit=e=>{e.preventDefault();const same=rows.find(r=>r.date===$('date'
   $('ct').textContent=`วันที่ ${same.date.split('-').reverse().join('/')} ยอดเดิม ${fmt(same.cash)} บาท ยอดใหม่ ${fmt(+$('cash').value)} บาท`;
   $('cf').returnValue='';$('cf').showModal()};
 $('cf').onclose=()=>{if($('cf').returnValue==='ok')doSave()};
-$('date').onchange=prefill;$('month').onchange=()=>{if(!$('month').value)$('month').value=today.slice(0,7);render()};$('f').oninput=e=>{if(e.target.id!=='date')preview()};
+$('date').onchange=()=>{prefill();d1Load()};$('month').onchange=()=>{if(!$('month').value)$('month').value=today.slice(0,7);render()};$('f').oninput=e=>{if(e.target.id!=='date')preview()};
 if(token)enter(token);else{show(false);$('msg').textContent=''}
 </script></body></html>
