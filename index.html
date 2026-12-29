@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="th"><head><base target="_top"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ปั๊มหยอดเหรียญ">
+<meta name="theme-color" content="#0f1124">
+<link rel="apple-touch-icon" href="pump-icon.png">
+<title>ปั๊มหยอดเหรียญ</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px/1.5 Anuphan,sans-serif;color:#eef0ff;background:radial-gradient(circle at 80% -10%,#6d4aff55,transparent 45%),#0f1124}
+main{max-width:46rem;margin:auto;padding:1rem;min-width:0}
+#app{display:flex;min-height:100vh}
+nav{width:13rem;flex:none;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:.4rem;padding:.6rem;background:#171a30;border-right:1px solid #7c6cff40;overflow:hidden;transition:width .2s}
+nav button{background:none;color:#eef0ff;text-align:left;white-space:nowrap;padding:.6rem .7rem;font-weight:600}
+nav button[aria-current=page]{background:#7b4dff40}nav #out{margin-top:auto}
+nav.mini{width:3.6rem}nav.mini span{display:none}
+.page{flex:1;min-width:0}
+.nav-month{display:flex;gap:.5rem;align-items:center;margin-bottom:1rem}
+select{font:inherit;background:#0006;color:#fff;border:1px solid #7c6cff55;border-radius:12px;padding:.5rem}option{color:#000}
+tfoot th{color:#3ee6e0}
+@media(max-width:600px){nav{width:3.6rem}nav span{display:none}nav.open{width:13rem;position:fixed;z-index:5;left:0}nav.open span{display:inline}nav.open+.page{margin-left:3.6rem}}
+[hidden]{display:none!important}
+.glass{background:#ffffff0d;border:1px solid #7c6cff40;border-radius:20px;padding:1rem;margin-bottom:1rem;backdrop-filter:blur(12px)}
+#loginBox{max-width:22rem;margin:12vh auto;width:92%}
+h1{font-size:1.5rem;margin:0}
+label{display:block;font-size:.85rem;color:#a9b1d6;min-width:0}
+input{width:100%;font:inherit;color:#fff;background:#0006;border:1px solid #7c6cff55;border-radius:12px;padding:.65rem;color-scheme:dark}
+input:focus,button:focus-visible{outline:2px solid #3ee6e0}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:.7rem 1rem;cursor:pointer;background:linear-gradient(100deg,#7b4dff,#2f8fdc);color:#0b0d1c}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.wide{grid-column:1/-1}
+.hero{background:linear-gradient(120deg,#7b4dff,#2f8fdc);color:#0b0d1c;border-radius:24px;padding:1.2rem;margin-bottom:1rem;box-shadow:0 12px 40px #7b4dff55}
+.hero b{display:block;font-size:2.6rem;line-height:1.2}
+#bars{display:flex;align-items:flex-end;gap:3px;height:120px}
+#bars i{flex:1;min-height:2px;border-radius:6px 6px 0 0;background:linear-gradient(#3ee6e0,#7b4dff)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem;white-space:nowrap}
+td,th{padding:.45rem;text-align:right;border-bottom:1px solid #7c6cff30}tbody tr{cursor:pointer}
+#msg{text-align:center;color:#a9b1d6;min-height:1.5em}
+input,select{display:block;min-width:0;max-width:100%;height:3rem;font-size:16px}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#save{min-height:3.25rem;font-size:1.05rem}
+#pre{text-align:center;font-size:.95rem}
+.nav-month input{flex:1}
+@media(max-width:600px){
+nav{width:3.25rem;padding:.5rem .3rem}
+nav button{padding:.55rem 0;text-align:center}
+nav.open{width:13rem;padding:.5rem}nav.open button{padding:.6rem .7rem;text-align:left}
+nav.open+.page{margin-left:3.25rem}
+main{padding:.75rem}h1{font-size:1.3rem;margin-bottom:.6rem}
+.glass{padding:.85rem;border-radius:16px}
+.hero b{font-size:2rem}
+table{font-size:.75rem}td,th{padding:.4rem .2rem}
+}
+*{touch-action:pan-x pan-y}
+
+#yb{display:flex;align-items:flex-end;gap:4px;height:220px;margin-top:1rem}
+#yb div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.65rem}
+#yb i{display:block;border-radius:6px 6px 0 0;background:linear-gradient(#3ee6e0,#7b4dff)}
+#db{display:flex;gap:3px;height:200px;margin-top:.5rem}
+#db button{flex:1 0 20px;height:100%;padding:0;background:none;border-radius:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;color:#a9b1d6;font-size:.65rem;font-weight:400}
+#db i{display:block;min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(#3ee6e0,#7b4dff)}
+#loginBox{max-width:19rem;margin:8vh auto;text-align:center;width:92%}
+#dots{font-size:1.8rem;letter-spacing:.6rem;color:#3ee6e0;margin:.5rem 0 1.5rem}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;justify-items:center}
+#pad button{width:4.6rem;height:4.6rem;border-radius:50%;background:#ffffff14;border:1px solid #7c6cff55;color:#fff;font-size:1.7rem;font-weight:400;user-select:none;-webkit-user-select:none}
+#pad button:active{background:#7b4dff}
+.glass{background:#191c36;border-color:#7c6cff55;border-radius:14px}
+button{color:#fff}.hero{color:#fff;border-radius:14px;box-shadow:0 10px 30px #7b4dff44}
+nav button[aria-current=page]{background:linear-gradient(90deg,#7b4dff88,transparent);box-shadow:inset 3px 0 #3ee6e0}
+main{max-width:70rem}#v-sell,#v-year,#v-table,#v-mc{max-width:46rem;margin:auto}
+.temp svg{display:block;width:11rem;max-width:100%;margin:.5rem auto}.temp circle{fill:none;stroke-width:11;stroke-linecap:round}.temp text{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}#tps{text-align:center}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-bottom:.8rem}
+.kpi .glass{margin:0;font-size:.8rem;color:#a9b1d6}.kpi b{display:block;font-size:1.8rem;color:#fff;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:.8rem}.cols>section{min-width:0}
+#area svg{display:block;width:100%;height:auto;fill:#a9b1d6;font-size:11px}
+@media(max-width:800px){.kpi{grid-template-columns:1fr 1fr}.kpi .glass:first-child{grid-column:1/-1}.cols{display:block}.kpi b{font-size:1.4rem}}
+#st{position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));right:.7rem;width:12px;height:12px;border-radius:50%;background:#777;z-index:6}
+</style></head><body><div id="loginBox" hidden>
+<h1>ใส่ PIN</h1><div id="dots" aria-live="polite"></div><div id="pad"></div>
+</div>
+<div id="app" hidden>
+<nav id="side" aria-label="เมนู">
+<button id="tog" title="พับ/ขยายเมนู" aria-label="พับหรือขยายเมนู">☰</button>
+<button data-v="home" title="หน้าแรก">🏠 <span>หน้าแรก</span></button>
+<button data-v="sell" title="ลงยอดขาย">⛽ <span>ลงยอดขาย</span></button>
+<button data-v="year" title="สรุปยอดรายปี">📊 <span>สรุปยอดรายปี</span></button>
+<button data-v="table" title="ตารางรายเดือน">📅 <span>ตารางรายเดือน</span></button>
+<button data-v="mc" title="ยอดจากตู้">📡 <span>ยอดจากตู้</span></button>
+<button id="out" title="ออกจากระบบ">⏻ <span>ออกจากระบบ</span></button>
+</nav>
+<div class="page"><main>
+<span id="st" role="img" aria-label="กำลังตรวจสอบ"></span>
+<div id="v-home">
+<h1>แดชบอร์ดปั๊ม</h1>
+<div class="kpi">
+<div class="glass">ยอดในตู้ยังไม่บันทึก<b id="k1">–</b>บาท</div>
+<div class="glass">รับเงินวันนี้<b id="k2">–</b>บาท</div>
+<div class="glass">รับเงินเดือนนี้<b id="k3">–</b>บาท</div>
+</div>
+<details class="glass"><summary>จัดการน้ำมันในถัง</summary>
+<form id="sf" class="grid" style="margin-top:.7rem">
+<label>รายการ<select id="sa"><option value="add">เติมน้ำมันเข้า</option><option value="set">ตั้งยอดคงเหลือใหม่</option></select></label>
+<label>จำนวน (ลิตร)<input type="number" id="sq" min="0" step="0.01" inputmode="decimal" required></label>
+<label>ราคาหน้าตู้/ลิตร<input type="number" id="sp" min="0.01" step="0.01" inputmode="decimal" required></label>
+<label>เตือนเมื่อเหลือต่ำกว่า (ลิตร)<input type="number" id="sw" min="0" step="1" value="30" required></label>
+<label class="wide">หักน้ำมันจาก<select id="sm"><option value="d1">ยอดเงินจาก D1 Mini</option><option value="sales">ยอดที่ลงบันทึกเอง</option></select></label>
+<button class="wide" id="sb">บันทึกน้ำมัน</button>
+</form></details>
+<div class="cols">
+<section class="glass">ยอดจากตู้รายวัน เดือนนี้<div id="area"></div></section>
+<div><section class="glass temp">น้ำมันคงเหลือ (0–200 ลิตร)
+<svg viewBox="0 0 120 120" role="img" aria-labelledby="sl"><circle cx="60" cy="60" r="48" stroke="#ffffff18"/>
+<circle id="fr" cx="60" cy="60" r="48" stroke="url(#tg)" pathLength="100" stroke-dasharray="0 100" style="opacity:0" transform="rotate(-90 60 60)"/>
+<text id="sl" x="60" y="62">–</text><text x="60" y="80" style="font-size:11px;font-weight:400">ลิตร</text></svg>
+<p id="sn" style="text-align:center">ยังไม่ได้ตั้งยอด</p></section>
+<section class="glass temp">อุณหภูมิ (0–60 °C)
+<svg viewBox="0 0 120 120" role="img" aria-labelledby="tp"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3ee6e0"/><stop offset="1" stop-color="#9b4dff"/></linearGradient></defs>
+<circle cx="60" cy="60" r="48" stroke="#ffffff18"/>
+<circle id="ring" cx="60" cy="60" r="48" stroke="url(#tg)" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>
+<text id="tp" x="60" y="66">–</text></svg>
+<p id="tps">รอเซนเซอร์</p>
+<div>🔵 ปกติ ต่ำกว่า 40°<br>🟡 อุ่น 40–50°<br>🔴 ร้อน เกิน 50°</div></section>
+<section class="glass">สัดส่วนเดือนนี้<p>🪙 เหรียญ <b id="kc">–</b> บาท</p><p>💵 ธนบัตร <b id="kb">–</b> บาท</p></section></div>
+</div>
+</div>
+<div id="v-sell" hidden>
+<h1>ลงยอดขาย</h1>
+<form id="f" class="glass grid">
+<label class="wide">วันที่<input type="date" id="date" required></label>
+<label class="wide">เงินที่ได้ (บาท)<input type="number" id="cash" min="0" step="0.01" inputmode="decimal" required></label>
+<label>ราคาหน้าตู้/ลิตร<input type="number" id="price" min="0.01" step="0.01" inputmode="decimal" required></label>
+<label>ต้นทุน/ลิตร<input type="number" id="cost" min="0" step="0.01" inputmode="decimal" required></label>
+<div class="wide" id="pre"></div>
+<button class="wide" id="save">บันทึกยอด</button>
+</form>
+</div>
+<div id="v-mc" hidden>
+<h1>ยอดจากตู้ (D1 Mini)</h1>
+<section class="hero">ยอดในตู้ที่ยังไม่ได้บันทึก (บาท)<b id="mt">0</b><span id="ms"></span></section>
+<input type="month" id="mm" aria-label="เดือน">
+<p id="mtot"></p>
+<section class="glass scroll"><table><thead><tr><th>วันที่<th>เหรียญ<th>ธนบัตร<th>รวม</tr></thead><tbody id="mb"></tbody></table></section>
+<p><button type="button" id="mr">รีเฟรช</button></p>
+</div>
+<div id="v-year" hidden>
+<h1>สรุปยอดรายปี</h1>
+<p><select id="year" aria-label="ปี"></select></p>
+<section class="hero">กำไรทั้งปี (บาท)<b id="profit">0.00</b><span id="sub"></span></section>
+<section class="glass">กำไรรายเดือน (บาท)<div id="yb"></div></section>
+<section class="glass">กำไรรายวัน (บาท)
+<input type="month" id="dm" aria-label="เดือนของกราฟรายวัน">
+<p id="di"></p>
+<div class="scroll"><div id="db"></div></div></section>
+</div>
+<div id="v-table" hidden>
+<h1>ตารางรายเดือน</h1>
+<div class="nav-month"><button id="prev" aria-label="เดือนก่อน">‹</button><input type="month" id="month" aria-label="เดือน"><button id="next" aria-label="เดือนถัดไป">›</button></div>
+<section class="glass scroll"><table><thead><tr><th>วันที่<th>เงินที่ได้<th>ลิตร<th>ต้นทุน<th>กำไร</tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></section>
+</div>
+</main></div>
+</div>
+<dialog id="cf" class="glass"><form method="dialog"><h1>ยืนยันบันทึกทับ?</h1><p id="ct"></p>
+<div class="grid"><button value="no" style="background:#fff2;color:#fff">ยกเลิก</button><button value="ok">ยืนยัน</button></div></form></dialog>
+<p id="msg" role="status" style="position:fixed;bottom:.5rem;left:0;right:0;pointer-events:none">กำลังโหลด…</p>
+<script>
+// ===== วางลิงก์ /exec ของคุณตรงนี้ =====
+const API='https://script.google.com/macros/s/XXXX/exec';
+const runner=(ok,fail)=>new Proxy({},{get:(_,k)=>
+  k==='withSuccessHandler'?f=>runner(f,fail):
+  k==='withFailureHandler'?f=>runner(ok,f):
+  (...args)=>fetch(API,{method:'POST',body:JSON.stringify({fn:k,args})})
+    .then(r=>r.json()).then(j=>{if(j.error)throw new Error(j.error);if(ok)ok(j.data)})
+    .catch(e=>{if(fail)fail(e)})});
+const google={script:{run:runner()}};
+const $=id=>document.getElementById(id),fmt=v=>v.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+let token='',rows=[];
+try{token=localStorage.getItem('pumpToken')||''}catch(e){}
+const calc=r=>{const L=r.price?r.cash/r.price:0,C=L*r.cost;return{L,C,P:r.cash-C}};
+function run(name,done,...args){
+  $('msg').textContent='กำลังทำงาน…';
+  google.script.run.withSuccessHandler(v=>{$('msg').textContent='';done(v)})
+  .withFailureHandler(e=>{$('save').disabled=false;busy=false;pin='';dots();
+    if(e.message.includes('SESSION')){show(false);$('msg').textContent='หมดเวลา กรุณาเข้าสู่ระบบใหม่'}
+    else $('msg').textContent=e.message.replace('Error: ','')})[name](...args);
+}
+// เปิดหน้าแรกทันที แล้วค่อยโหลดข้อมูลตามมา
+function enter(t){show(true);$('save').disabled=true;homeLoad();checkStatus();run('list',load,t)}
+function show(on){$('app').hidden=!on;$('loginBox').hidden=on}
+function load(data){rows=data.sort((a,b)=>a.date<b.date?-1:1);show(true);$('save').disabled=false;prefill();render()}
+function prefill(){
+  const d=$('date').value,same=rows.find(r=>r.date===d),last=same||rows.filter(r=>r.date<d).pop();
+  $('cash').value='';
+  if(last){$('price').value=last.price;$('cost').value=last.cost}
+  preview();
+}
+function preview(){const c=calc({cash:+$('cash').value,price:+$('price').value,cost:+$('cost').value});
+  $('pre').textContent=`${fmt(c.L)} ลิตร, ต้นทุน ${fmt(c.C)}, กำไร ${fmt(c.P)} บาท`;
+  const same=rows.find(r=>r.date===$('date').value),typed=$('cash').value!=='';
+  if(same&&!typed)$('pre').textContent=`วันนี้บันทึกแล้ว ${fmt(same.cash)} บาท`;
+  $('save').textContent=same&&typed?'บันทึกทับ':'บันทึกยอด'}
+const sum=list=>list.reduce((t,r)=>{const c=calc(r);t.cash+=r.cash;t.L+=c.L;t.C+=c.C;t.P+=c.P;return t},{cash:0,L:0,C:0,P:0});
+function tr(cells,tag){const e=document.createElement('tr');cells.forEach(v=>{const c=document.createElement(tag);c.textContent=v;e.append(c)});return e}
+function view(v){
+  ['home','sell','year','table','mc'].forEach(k=>$('v-'+k).hidden=k!==v);
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+  $('side').classList.remove('open');
+  if(v==='mc')machineLoad();
+  if(v==='home')homeLoad();
+}
+function render(){
+  const now=String(new Date().getFullYear()),years=[...new Set([now,...rows.map(r=>r.date.slice(0,4))])].sort();
+  const y=$('year').value||now;
+  $('year').replaceChildren(...years.map(v=>new Option('ปี '+v,v,false,v===y)));
+  const t=sum(rows.filter(r=>r.date.startsWith(y)));
+  $('profit').textContent=fmt(t.P);$('sub').textContent=`เงินที่ได้ ${fmt(t.cash)} บาท, ขายไป ${fmt(t.L)} ลิตร`;
+  const names='ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ');
+  const t12=names.map((_,i)=>sum(rows.filter(r=>r.date.startsWith(y+'-'+String(i+1).padStart(2,'0')))));
+  const max=Math.max(1,...t12.map(t=>t.P));
+  $('yb').replaceChildren(...t12.map(({P},i)=>{const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('i'),c=document.createElement('span');
+    a.textContent=P?Math.round(P).toLocaleString():'';b.style.height=Math.max(0,P)/max*80+'%';c.textContent=names[i];d.title=names[i]+' '+fmt(P);d.append(a,b,c);return d}));
+  daily();
+  const list=rows.filter(r=>r.date.startsWith($('month').value)),m=sum(list);
+  $('tb').replaceChildren(...list.map(r=>{const c=calc(r),e=tr([r.date.split('-').reverse().join('/'),fmt(r.cash),fmt(c.L),fmt(c.C),fmt(c.P)],'td');
+    e.onclick=()=>{$('date').value=r.date;prefill();$('cash').value=r.cash;preview();view('sell')};return e}));
+  $('tf').replaceChildren(tr(['รวม',fmt(m.cash),fmt(m.L),fmt(m.C),fmt(m.P)],'th'));
+}
+function daily(){
+  const mo=$('dm').value,[y,m]=mo.split('-').map(Number),days=new Date(y,m,0).getDate();
+  const data=Array.from({length:days},(_,i)=>sum(rows.filter(r=>r.date===mo+'-'+String(i+1).padStart(2,'0'))));
+  $('di').textContent=`กำไรรวมทั้งเดือน ${fmt(data.reduce((a,t)=>a+t.P,0))} บาท (แตะแท่งเพื่อดูรายวัน)`;
+  const max=Math.max(1,...data.map(t=>t.P));
+  $('db').replaceChildren(...data.map(({P},i)=>{const b=document.createElement('button'),a=document.createElement('i'),t=document.createElement('span');
+    a.style.height=Math.max(0,P)/max*85+'%';t.textContent=i+1;b.type='button';b.setAttribute('aria-label',`วันที่ ${i+1} กำไร ${fmt(P)} บาท`);
+    b.onclick=()=>$('di').textContent=`วันที่ ${i+1}: กำไร ${fmt(P)} บาท`;b.append(a,t);return b}));
+}
+function dot(on){$('st').style.background=on?'#22d97a':'#ff3b4e';$('st').setAttribute('aria-label',on?'D1 เชื่อมต่อแล้ว':'D1 เชื่อมต่อไม่ได้')}
+function checkStatus(){
+  if(!token||$('app').hidden||document.hidden)return;
+  google.script.run.withSuccessHandler(d=>{
+    const has=typeof d.temp==='number';
+    $('tp').textContent=has?d.temp.toFixed(1)+'°C':'–';
+    const pct=has?Math.min(100,Math.max(0,d.temp/60*100)):0;
+    $('ring').style.strokeDasharray=pct+' 100';$('ring').style.opacity=pct?1:0;
+    $('ring').setAttribute('stroke',has&&d.temp>50?'#ff4d6d':has&&d.temp>=40?'#ffc53d':'url(#tg)');
+    $('tps').textContent=!has?'ยังไม่มีข้อมูลเซนเซอร์':d.online?(d.temp>50?'ร้อน ควรตรวจสอบ':d.temp>=40?'อุ่น':'ปกติ'):'ค่าเก่า ตู้ออฟไลน์';
+    dot(d.online);
+  }).withFailureHandler(()=>dot(false)).status(token);
+}
+setInterval(checkStatus,60000);document.addEventListener('visibilitychange',checkStatus);
+function homeLoad(){
+  if(!token||$('app').hidden||$('v-home').hidden||document.hidden)return;
+  const month=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,7);
+  google.script.run.withSuccessHandler(d=>{
+    const n=v=>v.toLocaleString('th-TH'),t=d.days.find(x=>x.date===d.today)||{coin:0,bill:0};
+    const c=d.days.reduce((a,x)=>a+x.coin,0),b=d.days.reduce((a,x)=>a+x.bill,0);
+    $('k1').textContent=n(d.pending.coin+d.pending.bill);$('k2').textContent=n(t.coin+t.bill);
+    $('k3').textContent=n(c+b);$('kc').textContent=n(c);$('kb').textContent=n(b);
+    area(month,d.days);
+  }).withFailureHandler(()=>$('msg').textContent='โหลดยอดจากตู้ไม่สำเร็จ').machine(token,month);
+  google.script.run.withSuccessHandler(showStock).withFailureHandler(()=>$('sn').textContent='โหลดยอดน้ำมันไม่สำเร็จ').stock(token);
+}
+function showStock(k){
+  if(!k)return;
+  $('sl').textContent=k.liters.toFixed(1);
+  const pct=Math.min(100,Math.max(0,k.liters/200*100));
+  $('fr').style.strokeDasharray=pct+' 100';$('fr').style.opacity=pct?1:0;
+  $('fr').setAttribute('stroke',k.liters<=k.low?'#ff4d6d':'url(#tg)');
+  $('sn').textContent=k.liters<0?'ติดลบ กรุณาตั้งยอดใหม่':k.liters<=k.low?'⚠️ ใกล้หมด ควรเติม':`คิดที่ ${fmt(k.price)} บาท/ลิตร`;
+  if(!$('sf').contains(document.activeElement)){$('sp').value=k.price;$('sw').value=k.low;$('sm').value=k.mode}
+}
+$('sf').onsubmit=e=>{e.preventDefault();$('sb').disabled=true;
+  google.script.run.withSuccessHandler(k=>{$('sb').disabled=false;$('sq').value='';document.activeElement.blur();showStock(k);$('msg').textContent='บันทึกน้ำมันแล้ว'})
+  .withFailureHandler(x=>{$('sb').disabled=false;$('msg').textContent=x.message})
+  .setStock(token,{action:$('sa').value,liters:$('sq').value,price:$('sp').value,low:$('sw').value,mode:$('sm').value})};
+function area(month,days){
+  const [y,m]=month.split('-').map(Number),len=new Date(y,m,0).getDate();
+  const v=Array.from({length:len},(_,i)=>{const x=days.find(d=>+d.date.slice(8)===i+1);return x?x.coin+x.bill:0});
+  const max=Math.max(100,...v),x=i=>8+i*584/(len-1),yy=a=>170-a/max*145,line=v.map((a,i)=>x(i)+','+yy(a)).join(' ');
+  $('area').innerHTML=`<svg viewBox="0 0 600 195" role="img" aria-label="กราฟยอดจากตู้รายวัน"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3ee6e0" stop-opacity=".6"/><stop offset="1" stop-color="#7b4dff" stop-opacity="0"/></linearGradient></defs>
+  <polygon fill="url(#g)" points="8,170 ${line} 592,170"/><polyline fill="none" stroke="#3ee6e0" stroke-width="2.5" points="${line}"/>
+  <text x="8" y="14">สูงสุด ${Math.max(...v).toLocaleString('th-TH')} บาท</text>${[1,5,10,15,20,25,len].map(d=>`<text x="${x(d-1)}" y="190" text-anchor="middle">${d}</text>`).join('')}</svg>`;
+}
+setInterval(homeLoad,60000);
+function machineLoad(){
+  if(!token)return;
+  if(!$('mm').value)$('mm').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,7);
+  const month=$('mm').value;
+  run('machine',d=>{
+    const n=v=>v.toLocaleString('th-TH');
+    const p=d.pending;
+    $('mt').textContent=n(p.coin+p.bill);
+    $('ms').textContent=`เหรียญ ${n(p.coin)}, ธนบัตร ${n(p.bill)} บาท`+(d.resetAt?` (นับตั้งแต่ ${new Date(d.resetAt).toLocaleString('th-TH')})`:'');
+    $('mtot').textContent=`รวมเดือนที่เลือก ${n(d.days.reduce((a,x)=>a+x.coin+x.bill,0))} บาท`;
+    $('mb').replaceChildren(...d.days.map(x=>tr([x.date.split('-').reverse().join('/'),n(x.coin),n(x.bill),n(x.coin+x.bill)],'td')));
+  },token,month);
+}
+$('mm').onchange=machineLoad;$('mr').onclick=()=>{machineLoad();checkStatus()};
+setInterval(()=>{if(!$('v-mc').hidden&&!$('app').hidden&&!document.hidden)machineLoad()},60000);
+function shift(n){const [y,m]=$('month').value.split('-').map(Number),d=new Date(Date.UTC(y,m-1+n,1));$('month').value=d.toISOString().slice(0,7);render()}
+$('dm').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,7);
+$('dm').onchange=()=>{if(!$('dm').value)$('dm').value=today.slice(0,7);daily()};
+document.addEventListener('gesturestart',e=>e.preventDefault());
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('year').onchange=render;
+let x0=null;const vt=$('v-table');
+vt.ontouchstart=e=>{x0=e.target.closest('.scroll')?null:e.touches[0].clientX};
+vt.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)shift(dx<0?1:-1)};
+$('tog').onclick=()=>$('side').classList.toggle(matchMedia('(max-width:600px)').matches?'open':'mini');
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
+view('home');
+const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString();
+$('date').value=today.slice(0,10);$('month').value=today.slice(0,7);
+let pin='',busy=false;
+function dots(){$('dots').textContent='●'.repeat(pin.length)+'○'.repeat(4-pin.length)}
+function press(k){
+  if(busy||$('loginBox').hidden)return;
+  if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
+  dots();if(pin.length<4)return;
+  busy=true;run('login',t=>{busy=false;pin='';dots();token=t;try{localStorage.setItem('pumpToken',t)}catch(x){}enter(t)},pin);
+}
+['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;
+  if(!k)b.style.visibility='hidden';if(k==='⌫')b.setAttribute('aria-label','ลบ');b.onclick=()=>press(k);$('pad').append(b)});
+document.onkeydown=e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫')};
+dots();
+$('out').onclick=()=>{run('logout',()=>{},token);token='';rows=[];try{localStorage.removeItem('pumpToken')}catch(x){}show(false)};
+function doSave(){$('save').disabled=true;const d=$('date').value;
+  run('save',data=>{$('save').disabled=false;$('month').value=d.slice(0,7);load(data);$('msg').textContent='บันทึกลงชีตแล้ว'},
+  token,{date:d,cash:$('cash').value,price:$('price').value,cost:$('cost').value})};
+$('f').onsubmit=e=>{e.preventDefault();const same=rows.find(r=>r.date===$('date').value);
+  if(!same){doSave();return}
+  $('ct').textContent=`วันที่ ${same.date.split('-').reverse().join('/')} ยอดเดิม ${fmt(same.cash)} บาท ยอดใหม่ ${fmt(+$('cash').value)} บาท`;
+  $('cf').returnValue='';$('cf').showModal()};
+$('cf').onclose=()=>{if($('cf').returnValue==='ok')doSave()};
+$('date').onchange=prefill;$('month').onchange=()=>{if(!$('month').value)$('month').value=today.slice(0,7);render()};$('f').oninput=e=>{if(e.target.id!=='date')preview()};
+if(token)enter(token);else{show(false);$('msg').textContent=''}
+</script></body></html>
