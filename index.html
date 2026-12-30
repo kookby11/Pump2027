@@ -116,7 +116,8 @@ main{max-width:70rem}#v-sell,#v-oil,#v-year,#v-table,#v-mc{max-width:46rem;margi
 <g clip-path="url(#tank)"><g id="lv" style="transform:translateY(130px)">
 <path class="w2" d="M0 0 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V130 H0Z" fill="#ffb23f66"/><path class="w1" d="M0 0 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V130 H0Z" fill="#ffab2e"/></g></g>
 <text id="sl" x="60" y="48" style="font-size:18px">–</text><text id="ft" x="60" y="66" style="font-size:11px;font-weight:400"></text></svg>
-<p id="sn" style="text-align:center">ยังไม่ได้ตั้งยอด</p></section>
+<p id="sn" style="text-align:center">ยังไม่ได้ตั้งยอด</p>
+<p id="rt" style="text-align:center;color:#3ee6e0"></p></section>
 <section class="glass temp">อุณหภูมิ (0–60 °C)
 <svg viewBox="0 0 120 120" role="img" aria-labelledby="tp"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3ee6e0"/><stop offset="1" stop-color="#9b4dff"/></linearGradient></defs>
 <circle cx="60" cy="60" r="48" stroke="#ffffff18"/>
@@ -156,6 +157,12 @@ main{max-width:70rem}#v-sell,#v-oil,#v-year,#v-table,#v-mc{max-width:46rem;margi
 <label class="wide">เติมน้ำมันเข้า (ลิตร)<input type="number" id="rq" min="0.01" step="0.01" inputmode="decimal" required></label>
 <button class="wide" id="rb">เติมเข้าถัง</button>
 </form>
+<form id="tf2" class="glass grid">
+<label class="wide">วัดหน้าถังจริงได้ (ลิตร)<input type="number" id="tq" min="0" step="0.01" inputmode="decimal" required></label>
+<div class="wide" id="tres" style="color:#3ee6e0;font-weight:700"></div>
+<button class="wide" id="tb2">บันทึกผลวัดถัง</button>
+</form>
+<section class="glass scroll">ประวัติวัดถัง<table><thead><tr><th>เวลา<th>ระบบ<th>จริง<th>ลิตรต่อ 1 ล.</tr></thead><tbody id="tl"></tbody></table></section>
 <form id="sf" class="glass grid">
 <b class="wide">ตั้งค่าถัง (ใช้ครั้งแรก หรือเมื่อวัดถังจริง)</b>
 <label>ยอดคงเหลือจริง (ลิตร)<input type="number" id="sq" min="0" step="0.01" inputmode="decimal" required></label>
@@ -297,9 +304,18 @@ function homeLoad(){
   google.script.run.withSuccessHandler(showStock).withFailureHandler(()=>$('sn').textContent='โหลดยอดน้ำมันไม่สำเร็จ').stock(token);
 }
 let tank=null;
-function stockLoad(){if(token)google.script.run.withSuccessHandler(showStock).withFailureHandler(()=>$('msg').textContent='โหลดยอดน้ำมันไม่สำเร็จ').stock(token)}
+function ratioText(l){return `จ่ายจริง ${l.ratio.toFixed(2)} ลิตร ต่อ ${fmt(l.price)} บาท (ควรได้ 1.00)`}
+function showRatio(k){
+  const l=k&&k.last;
+  $('rt').textContent=l?ratioText(l):'';
+  $('tres').textContent=l?ratioText(l)+(l.sold<20?' • ขายน้อย ค่าอาจคลาดเคลื่อน':''):'';
+}
+function logLoad(){if(token)google.script.run.withSuccessHandler(list=>{
+  $('tl').replaceChildren(...list.map(x=>tr([x.time,fmt(x.system),fmt(x.real),x.ratio===''?'จุดเริ่ม':x.ratio.toFixed(2)],'td')));
+}).withFailureHandler(()=>$('msg').textContent='โหลดประวัติวัดถังไม่สำเร็จ').tankLog(token)}
+function stockLoad(){logLoad();if(token)google.script.run.withSuccessHandler(showStock).withFailureHandler(()=>$('msg').textContent='โหลดยอดน้ำมันไม่สำเร็จ').stock(token)}
 function showStock(k){
-  tank=k;if(!k){$('ol').textContent='ยังไม่ได้ตั้งยอด';return}
+  tank=k;showRatio(k);if(!k){$('ol').textContent='ยังไม่ได้ตั้งยอด';return}
   $('ol').textContent=fmt(k.liters);
   $('sl').textContent=k.liters.toFixed(1)+' ลิตร';
   const pct=Math.min(100,Math.max(0,k.liters/200*100));
@@ -318,6 +334,9 @@ function sendStock(btn,data,input,text){
 }
 $('sf').onsubmit=e=>{e.preventDefault();
   sendStock($('sb'),{action:'set',liters:$('sq').value,price:$('sp').value,low:$('sw').value,mode:$('sm').value},$('sq'),'บันทึกการตั้งค่าแล้ว')};
+$('tf2').onsubmit=e=>{e.preventDefault();$('tb2').disabled=true;
+  google.script.run.withSuccessHandler(k=>{$('tb2').disabled=false;$('tq').value='';document.activeElement.blur();showStock(k);logLoad();$('msg').textContent='บันทึกผลวัดถังแล้ว'})
+  .withFailureHandler(x=>{$('tb2').disabled=false;$('msg').textContent=x.message}).checkTank(token,$('tq').value)};
 $('rf').onsubmit=e=>{e.preventDefault();
   if(!tank){$('msg').textContent='กรุณาตั้งค่าถังด้านล่างก่อน';return}
   sendStock($('rb'),{action:'add',liters:$('rq').value,price:tank.price,low:tank.low,mode:tank.mode},$('rq'),'เติมน้ำมันแล้ว')};
